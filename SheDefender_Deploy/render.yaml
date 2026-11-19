@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: shedefender-api
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn backend.run:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_EXPIRATION_HOURS
+        value: "12"
+      - key: DATABASE_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: OTP_EXPIRY_MINUTES
+        value: "5"
+      - key: OTP_MAX_ATTEMPTS
+        value: "5"
+      - key: HIGH_CRITICAL_INCIDENT_THRESHOLD
+        value: "10"
+      - key: HIGH_WARNING_INCIDENT_THRESHOLD
+        value: "6"
+      - key: MODERATE_INCIDENT_THRESHOLD
+        value: "3"
+      - key: ZONE_CLUSTER_RADIUS_METERS
+        value: "750"
+      - key: SAFETY_ANALYSIS_DAYS
+        value: "7"
