@@ -37,7 +37,7 @@ def send_code(email, role, purpose):
         record.is_used = True
         db.session.commit()
         current_app.logger.exception('Unable to send SheDefender verification email')
-        return None, 'Email delivery failed. Check the Gmail SMTP settings and try again.', 502
+        return None, 'Email delivery failed. Please check the configured email service settings and try again.', 502
     return record, None, 200
 
 

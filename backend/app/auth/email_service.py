@@ -36,9 +36,22 @@ def _send_email(to_email, subject, text_body, html_body):
                 if response.status not in (200, 201, 202):
                     raise RuntimeError(f'Resend returned HTTP {response.status}.')
             return
-        except (HTTPError, URLError, TimeoutError) as error:
+        except HTTPError as error:
+            try:
+                details = error.read().decode('utf-8', errors='replace')
+            except Exception:
+                details = str(error)
+            current_app.logger.error(
+                'Resend email delivery failed: HTTP %s: %s',
+                error.code,
+                details[:1000],
+            )
+            raise RuntimeError(
+                f'SheDefender could not send the email through Resend (HTTP {error.code}).'
+            ) from error
+        except (URLError, TimeoutError) as error:
             current_app.logger.exception('Resend email delivery failed')
-            raise RuntimeError('SheDefender could not send the email through Resend.') from error
+            raise RuntimeError('SheDefender could not reach the Resend email service.') from error
 
     # Local development fallback. Render Free blocks outbound SMTP ports.
     smtp_host = current_app.config.get('SMTP_HOST', 'smtp.gmail.com')
